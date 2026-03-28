@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Cinematic A-Frame Solar System</title>
+    <!-- Local A-Frame Library -->
+    <script src="script/aframe.min.js"></script>
+    <!-- Our Custom Solar System Logic -->
+    <script src="script/solar-system.js"></script>
+    <style>
+        /* CSS for the Speed Slider Overlay */
+        #ui-container {
+            position: absolute;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9999;
+            color: #00ffff;
+            font-family: sans-serif;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 15px 25px;
+            border-radius: 8px;
+            border: 1px solid #00ffff;
+            pointer-events: auto; 
+        }
+        #speed-slider {
+            width: 200px;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- SPEED SLIDER OVERLAY -->
+    <div id="ui-container">
+        <label for="speed-slider" style="font-weight: bold; font-size: 16px;">
+            Simulation Speed: <span id="speed-display" style="color: #ffffff;">1.0x</span>
+        </label><br>
+        <input type="range" id="speed-slider" min="0" max="20" step="0.1" value="1">
+    </div>
+
+    <!-- A-FRAME SCENE -->
+    <!-- raycaster far is 10000 so it reaches the stars properly -->
+    <a-scene background="color: #000005" 
+             vr-mode-ui="enabled: false" 
+             light="defaultLightsEnabled: false" 
+             cursor="rayOrigin: mouse" 
+             raycaster="objects: .clickable; far: 10000" 
+             solar-system-controller>
+
+        <!-- ASSETS -->
+        <a-assets>
+            <img id="sun-texture" src="texture/2k_sun.jpg" alt="Sun texture">
+            <img id="mercury-texture" src="texture/2k_mercury.jpg" alt="Mercury texture">
+            <img id="venus-atmosphere" src="texture/2k_venus_atmosphere.jpg" alt="Venus atmosphere texture">
+            <img id="venus-surface" src="texture/2k_venus_surface.jpg" alt="Venus surface texture">
+            <img id="earth-texture" src="texture/2k_earth_daymap.jpg" alt="Earth texture">
+            <img id="earth-normal" src="texture/2k_earth_normal_map.tif" alt="Earth normal map">
+            <img id="moon-texture" src="texture/2k_moon.jpg" alt="Moon texture">
+            <img id="mars-texture" src="texture/2k_mars.jpg" alt="Mars texture">
+            <img id="jupiter-texture" src="texture/2k_jupiter.jpg" alt="Jupiter texture">
+            <img id="saturn-texture" src="texture/2k_saturn.jpg" alt="Saturn texture">
+            <img id="saturn-ring-alpha" src="texture/2k_saturn_ring_alpha.png" alt="Saturn ring alpha">
+            <img id="uranus-texture" src="texture/2k_uranus.jpg" alt="Uranus texture">
+            <img id="neptune-texture" src="texture/2k_neptune.jpg" alt="Neptune texture">
+            <img id="stars-texture" src="texture/2k_stars.jpg" alt="Stars texture">
+            <img id="stars-milky-way" src="texture/2k_stars_milky_way.jpg" alt="Milky Way stars texture">
+        </a-assets>
+
+        <!-- LIGHTING -->
+        <a-light type="ambient" color="#222233" intensity="0.5"></a-light>
+        <a-light type="point" position="0 0 0" color="#ffffff" intensity="2" distance="500" decay="1"></a-light>
+
+        <!-- ── DUAL-LAYER STARFIELD ── -->
+        <a-sky id="stars-outer" class="clickable" src="#stars-texture" radius="4500" segments-width="64" segments-height="32"></a-sky>
+        <a-sky id="stars-inner" class="clickable" src="#stars-milky-way" radius="4400" segments-width="48" segments-height="24" 
+               material="transparent:true; opacity:0.7; side:back"></a-sky>
+
+        <!-- CAMERA RIG -->
+        <a-entity id="camera-rig" position="0 40 80" rotation="-25 0 0">
+            <a-camera wasd-controls="fly: true; acceleration: 70" look-controls>
+                
+                <!-- Floating Info UI Panel -->
+                <!-- Z-axis on text is 0.02 so it renders perfectly in front of the black plane -->
+                <a-entity hud-controller position="0 -0.5 -1.5" geometry="primitive: plane; width: 1.8; height: 0.45" material="color: #000000; opacity: 0.7; transparent: true; depthTest: false">
+                    <a-text id="ui-title" value="Solar System Explorer" align="center" position="0 0.1 0.02" width="2" color="#00ffff"></a-text>
+                    <a-text id="ui-desc" value="Hover over any planet to view its data.\nClick a planet to stop its orbit." align="center" position="0 -0.08 0.02" width="1.2" color="#ffffff"></a-text>
+                </a-entity>
+
+            </a-camera>
+        </a-entity>
+
+        <!-- THE SUN -->
+        <a-entity position="0 0 0">
+            <a-sphere id="sun" src="#sun-texture" radius="7" material="shader: flat;" self-rotate="speed: 0.06" class="clickable"
+                      planet-info="name: The Sun; desc: A yellow dwarf star at the center of our solar system.">
+            </a-sphere>
+            <a-sphere radius="7.5" material="color: #ffaa00; shader: flat; transparent: true; opacity: 0.2; side: back"></a-sphere>
+        </a-entity>
+
+        <!-- ORBIT RINGS -->
+        <a-entity orbit-ring="semiMajorAxis: 14; eccentricity: 0.205"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 20; eccentricity: 0.006"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 28; eccentricity: 0.016"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 36; eccentricity: 0.093"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 58; eccentricity: 0.048"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 75; eccentricity: 0.056"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 92; eccentricity: 0.046"></a-entity>
+        <a-entity orbit-ring="semiMajorAxis: 108; eccentricity: 0.009"></a-entity>
+
+        <!-- PLANETS -->
+
+        <!-- Mercury -->
+        <a-entity orbit="period: 8.8; eccentricity: 0.205; semiMajorAxis: 14; startAngle: 0">
+            <a-sphere class="clickable" src="#mercury-texture" radius="0.5" self-rotate="speed: 0.025"
+                      planet-info="name: Mercury; desc: The smallest and fastest planet."></a-sphere>
+        </a-entity>
+
+        <!-- Venus -->
+        <a-entity orbit="period: 22.4; eccentricity: 0.006; semiMajorAxis: 20; startAngle: 2">
+            <a-entity rotation="0 0 177">
+                <a-sphere class="clickable" src="#venus-surface" radius="0.9" self-rotate="speed: -0.006"
+                          planet-info="name: Venus; desc: The hottest planet, spinning backwards.">
+                    <a-sphere src="#venus-atmosphere" radius="0.92" material="transparent: true; opacity: 0.6" self-rotate="speed: -0.006"></a-sphere>
+                </a-sphere>
+            </a-entity>
+        </a-entity>
+
+        <!-- Earth System -->
+        <a-entity orbit="period: 36.5; eccentricity: 0.016; semiMajorAxis: 28; startAngle: 4">
+            <a-entity rotation="0 0 23.5">
+                <a-sphere class="clickable" radius="1.1" self-rotate="speed: 1.5"
+                          planet-info="name: Earth; desc: Our home planet, rich in life and water."
+                          material="shader: standard; src: #earth-texture; normalMap: #earth-normal; roughness: 0.8; metalness: 0.1">
+                </a-sphere>
+            </a-entity>
+
+            <a-entity orbit-ring="semiMajorAxis: 4; eccentricity: 0.02; opacity: 0.08"></a-entity>
+            <a-entity id="moon-container" orbit="period: 2.244; eccentricity: 0.02; semiMajorAxis: 4; startAngle: 1">
+                <a-sphere radius="0.3" src="#moon-texture" material="shader: standard; roughness: 0.96" segments-width="32" segments-height="16"
+                          class="clickable" planet-info="name: The Moon; desc: Earth's natural satellite · 27.3 Earth days/orbit · Tidally locked"
+                          self-rotate="speed: 0.055">
+                </a-sphere>
+            </a-entity>
+        </a-entity>
+
+        <!-- Mars -->
+        <a-entity orbit="period: 68.7; eccentricity: 0.093; semiMajorAxis: 36; startAngle: 1">
+            <a-entity rotation="0 0 25.1">
+                <a-sphere class="clickable" src="#mars-texture" radius="0.7" self-rotate="speed: 1.46"
+                          planet-info="name: Mars; desc: The Red Planet, a dusty, cold desert world."></a-sphere>
+            </a-entity>
+        </a-entity>
+
+        <!-- PROCEDURAL ASTEROID BELT -->
+        <a-entity asteroid-belt="innerRadius: 42; outerRadius: 49; count: 600"></a-entity>
+
+        <!-- Jupiter -->
+        <a-entity orbit="period: 433.2; eccentricity: 0.048; semiMajorAxis: 58; startAngle: 5">
+            <a-entity rotation="0 0 3.1">
+                <a-sphere class="clickable" src="#jupiter-texture" radius="3.2" self-rotate="speed: 3.65"
+                          planet-info="name: Jupiter; desc: The largest planet, a massive gas giant."></a-sphere>
+            </a-entity>
+        </a-entity>
+
+        <!-- Saturn -->
+        <a-entity orbit="period: 1075.9; eccentricity: 0.056; semiMajorAxis: 75; startAngle: 3">
+            <a-entity rotation="-20 0 26.7">
+                <a-sphere class="clickable" src="#saturn-texture" radius="2.6" self-rotate="speed: 3.35"
+                          planet-info="name: Saturn; desc: Adorned with a dazzling system of icy rings."></a-sphere>
+                <a-entity saturn-rings="innerRadius: 3.5; outerRadius: 6"></a-entity>
+            </a-entity>
+        </a-entity>
+
+        <!-- Uranus -->
+        <a-entity orbit="period: 3068.8; eccentricity: 0.046; semiMajorAxis: 92; startAngle: 6">
+            <a-entity rotation="0 0 97.7">
+                <a-sphere class="clickable" src="#uranus-texture" radius="1.8" self-rotate="speed: 2.1"
+                          planet-info="name: Uranus; desc: An ice giant that rotates completely on its side."></a-sphere>
+            </a-entity>
+        </a-entity>
+
+        <!-- Neptune -->
+        <a-entity orbit="period: 6018.2; eccentricity: 0.009; semiMajorAxis: 108; startAngle: 2">
+            <a-entity rotation="0 0 28.3">
+                <a-sphere class="clickable" src="#neptune-texture" radius="1.7" self-rotate="speed: 2.25"
+                          planet-info="name: Neptune; desc: Dark, cold, and whipped by supersonic winds."></a-sphere>
+            </a-entity>
+        </a-entity>
+
+    </a-scene>
+</body>
+</html>w
